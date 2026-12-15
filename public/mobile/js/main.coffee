@@ -17,7 +17,7 @@ init = ->
       #console.log response
       return if response.state == 0
       #console.log "logout page."
-      $.mobile.changePage("/m/login"))
+      window.location.href = "/m/login")
   )
 
   $("body").on("pageshow","#loginPage", (e)->
@@ -34,7 +34,7 @@ init = ->
            if response.data == 0
              $.mobile.changePage("#loginErrorPage", { role: "dialog" })
            if response.data == 1
-             $.mobile.changePage("write"))
+             window.location.href = "/m/write")
       else
         $.mobile.changePage("#loginErrorPage", { role: "dialog" } )
     )
@@ -204,22 +204,10 @@ getDateStr = (date)->
   date = date.getDate()
   return "#{year}-#{month}-#{date}"
 
-validator = new Validator()
-
 isValidDate = ->
   dateStr = $.trim($("#dateTxt").val())
   contentStr = $.trim($("#content").val())
-  try
-    validator.check(contentStr).notEmpty()
-    validator.check(dateStr).notEmpty()
-    [year, months, date] = dateStr.split("-")
-    #console.log "#{year}-#{months}-#{date}"
-    validator.check(year).notNull().isNumeric().len(4,4)
-    validator.check(months).notNull().isNumeric().len(1,2)
-    validator.check(date).notNull().isNumeric().len(1,2)
-    return true
-  catch  error
-    return false
+  contentStr.length > 0 and /^\d{4}-\d{1,2}-\d{1,2}$/.test(dateStr)
 
 # show -----------------------------------------------------------------
 # 每页显示的日报条数

@@ -1,5 +1,4 @@
 crypto = require('crypto')
-check = require('validator').check
 utils = require('../utils')
 userModel = require('../models/usersModel')
 {Response} = require('../vo/Response')
@@ -17,7 +16,7 @@ exports.loginIndexMobile = (req, res) ->
   if utils.isLoginUser(req)
     res.redirect('/m/write')
   else
-    res.render("mobile/login", {'title':"登录", layout:"mobile/layout.hbs"})
+    res.render("mobile/login", {'title':"登录", layout:"mobile/layout"})
 
 exports.login = (req, res) ->
   userName = req.body.userName
@@ -68,7 +67,7 @@ exports.logout = (req, res) ->
 exports.logoutMobileIndex = (req, res) ->
   return unless utils.authenticateUser(req,res)
   req.session.destroy()
-  res.render("mobile/login", {'title':"登录", layout:"mobile/layout.hbs"})
+  res.render("mobile/login", {'title':"登录", layout:"mobile/layout"})
 
 exports.passwordIndex = (req, res) ->
   return unless utils.authenticateUser(req,res)
@@ -81,7 +80,7 @@ exports.passwordMobileIndex = (req, res) ->
   return unless utils.authenticateUser(req,res)
   userId = req.session.userId
   userModel.hasSubordinate(userId, (result)->
-    data = {hasSubordinate: result,'title':"修改密码", layout:"mobile/layout.hbs"}
+    data = {hasSubordinate: result,'title':"修改密码", layout:"mobile/layout"}
     console.log data
     res.render("mobile/password", data))
 
@@ -104,12 +103,10 @@ exports.createUser = (req, res) ->
   departmentId = req.body.departmentId;
   superiorId = req.body.superiorId;
 
-  try
-    check(userName, "字符长度为2-25").len(2,25)
-    check(password, "字符长度为7-25").len(7,25)
-  catch  error
-    errorMessage = error.message
-    return res.send(new Response(0, errorMessage))
+  unless typeof userName is "string" and 2 <= userName.length <= 25
+    return res.send(new Response(0, "字符长度为2-25"))
+  unless typeof password is "string" and 7 <= password.length <= 25
+    return res.send(new Response(0, "字符长度为7-25"))
 
   userModel.hasUser(userName, (response)->
     return res.send(response) if response.state == 0 or response.data
@@ -131,8 +128,10 @@ exports.updateUser = (req, res) ->
   departmentId = req.body.departmentId;
   superiorId = req.body.superiorId;
 
+  unless typeof userName is "string" and 6 <= userName.length <= 25
+    return res.send(new Response(0, "字符长度为6-25"))
+
   try
-    check(userName, "字符长度为6-25").len(6,25)
     hashedPassword = null
     hashedPassword = crypto.createHash("sha1").update(password).digest('hex') if password
     userModel.updateUser(userId, userName, hashedPassword, departmentId, superiorId, (response)->

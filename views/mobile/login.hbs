@@ -21,13 +21,8 @@
         </div>
     </div>
     <script type="text/javascript">
-       //console.log("url: " + document.location.href)
-       url = document.location.href;
-       urlArray = url.split("/");
-       //console.log(urlArray) ;
-       if (urlArray[urlArray.length-1] != "login"){
-           //console.log("change page to login page.");
-           $.mobile.changePage("/m/login");
+       if (window.location.pathname !== '/m/login') {
+           window.location.replace('/m/login');
        }
 
     </script>

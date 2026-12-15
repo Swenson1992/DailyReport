@@ -5,6 +5,15 @@
 
 详细的说明,请参考[Daily Report安装说明](https://songjian925.github.io/DailyReport/)
 
+### 安装依赖并启动
+
+使用 Node.js 22.23.5 或更高版本。启动 Redis，根据需要调整 `config.js` 中的连接设置，然后运行以下命令。
+
+```sh
+npm ci
+npm start
+```
+
 ### 目录说明
 ```
 工程目录

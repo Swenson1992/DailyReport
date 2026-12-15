@@ -1,5 +1,4 @@
 crypto = require('crypto');
-check = require('validator').check
 utils = require('../utils')
 departmentModel = require('../models/departmentsModel')
 {Response} = require('../vo/Response')
@@ -11,8 +10,10 @@ exports.createDepartment = (req, res) ->
 
   departmentName = req.body.departmentName
   parentId = req.body.pid
+  unless typeof departmentName is "string" and departmentName.trim() and departmentName.indexOf(":") is -1
+    return res.send(new Response(0, "部门名称不能为空"))
+
   try
-    check(departmentName, "部门名称不能为空").notEmpty().notContains(":")
     departmentModel.createDepartment(departmentName, parentId, (response)->
        res.send(response))
   catch  error
@@ -34,8 +35,10 @@ exports.updateDepartment = (req, res) ->
   departmentId = req.body.departmentId
   departmentName = req.body.departmentName
   parentId = req.body.pid
+  unless typeof departmentName is "string" and departmentName.trim() and departmentName.indexOf(":") is -1
+    return res.send(new Response(0, "部门名称不能为空"))
+
   try
-    check(departmentName, "部门名称不能为空").notEmpty().notContains(":")
     departmentModel.updateDepartment(departmentId, departmentName, parentId, (response)->
       res.send(response))
   catch  error
