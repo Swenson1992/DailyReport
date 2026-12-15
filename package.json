@@ -6,7 +6,7 @@
     "start": "node app.js"
   },
   "dependencies": {
-    "body-parser": "1.9.2",
+    "body-parser": "1.20.9",
     "compression": "1.2.0",
     "connect": "3.3.2",
     "connect-redis": "2.1.0",
