@@ -1,4 +1,3 @@
-validator = new Validator()
 editor = UE.getEditor('content')
 
 # ViewModel---------------------------------------------------------------
@@ -7,16 +6,7 @@ WriteReportViewModel = ->
   self.dateTxt = ko.observable(null)
   self.validDateTxt = ko.computed(->
     dateStr = $.trim(self.dateTxt())
-    try
-      validator.check(dateStr).notEmpty()
-      [year, months, date] = dateStr.split("-")
-      #console.log "#{year}-#{months}-#{date}"
-      validator.check(year).notNull().isNumeric().len(4,4)
-      validator.check(months).notNull().isNumeric().len(1,2)
-      validator.check(date).notNull().isNumeric().len(1,2)
-      return true
-    catch  error
-      return false)
+    /^\d{4}-\d{1,2}-\d{1,2}$/.test(dateStr))
 
   self
 

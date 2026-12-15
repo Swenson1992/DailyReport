@@ -1,5 +1,4 @@
 crypto = require('crypto');
-check = require('validator').check
 reportModel = require('../models/reportModel')
 userModel = require('../models/usersModel')
 utils = require('../utils')
@@ -15,11 +14,11 @@ exports.writeIndex = (req, res) ->
 
 exports.settingMobile = (req, res) ->
   return unless utils.authenticateUser(req,res)
-  res.render("mobile/settings", {'title':"设置", layout:"mobile/layout.hbs"})
+  res.render("mobile/settings", {'title':"设置", layout:"mobile/layout"})
 
 exports.writeIndexMobile = (req, res) ->
   return unless utils.authenticateUser(req,res)
-  showPage(req, res, "mobile/write", {'title':"写日报", layout:"mobile/layout.hbs", "currentDateStr": getDateStr(new Date())})
+  showPage(req, res, "mobile/write", {'title':"写日报", layout:"mobile/layout", "currentDateStr": getDateStr(new Date())})
 
 getDateStr = (date)->
   today = new Date()
@@ -34,14 +33,10 @@ exports.write = (req, res) ->
   dateStr = req.body.date
   content = req.body.content
 
+  unless typeof dateStr is "string" and /^\d{4}-\d{1,2}-\d{1,2}$/.test(dateStr) and typeof content is "string" and content.trim()
+    return res.send(new Response(0, "日期格式不正确或者内容为空"))
+
   try
-    check(dateStr).notEmpty()
-    check(content).notEmpty()
-    [year, months, date] = dateStr.split("-")
-    #console.log "#{year}-#{months}-#{date}"
-    check(year).notNull().isNumeric().len(4,4)
-    check(months).notNull().isNumeric().len(1,2)
-    check(date).notNull().isNumeric().len(1,2)
     reportModel.createReport(userId, content, dateStr, (response)->
       res.send(response))
   catch error
@@ -53,7 +48,7 @@ exports.showIndex = (req, res) ->
 
 exports.showIndexMobile = (req, res) ->
   return unless utils.authenticateUser(req,res)
-  showPage(req, res, "mobile/show", {'title':"我的日报", layout:"mobile/layout.hbs"})
+  showPage(req, res, "mobile/show", {'title':"我的日报", layout:"mobile/layout"})
 
 showPage = (req, res, pageTitle, data=null) ->
   userId = req.session.userId
@@ -80,10 +75,15 @@ exports.subordinateIndexMobile = (req, res) ->
   userId = req.session.userId
   userModel.hasSubordinate(userId, (result)->
     if result
-      res.render("mobile/showsubordinate", {title:"下属日报", layout:"mobile/layout.hbs", hasSubordinate:true, isLoginUser:utils.isLoginUser(req),isAdmin:utils.isAdmin(req)})
+      res.render("mobile/showsubordinate", {title:"下属日报", layout:"mobile/layout", hasSubordinate:true, isLoginUser:utils.isLoginUser(req),isAdmin:utils.isAdmin(req)})
     else
       res.send(new Response(0,'您还没有下属，不需要访问该页面')))
 
+
+isPositiveInteger = (value) ->
+  return false unless typeof value is "number" or (typeof value is "string" and /^\d+$/.test(value))
+  number = Number(value)
+  Number.isSafeInteger(number) and number >= 1
 
 exports.getReports = (req, res) ->
   return unless utils.authenticateUser(req,res)
@@ -96,9 +96,10 @@ exports.getReports = (req, res) ->
 
   #每页显示条数
   numOfPage =  req.body.numOfPage
+  unless isPositiveInteger(page) and isPositiveInteger(numOfPage)
+    return res.send(new Response(0, "页数和每页显示条数为非负数"))
+
   try
-    check(page).isNumeric().min(1)
-    check(page).isNumeric().min(1)
     reportModel.getReports(userId, page, numOfPage, (response)->
       res.send(response))
   catch error
